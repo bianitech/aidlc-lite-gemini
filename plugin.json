@@ -1,0 +1,13 @@
+{
+  "name": "aidlc-lite",
+  "displayName": "AI-DLC Lite",
+  "version": "1.0.0",
+  "description": "Lightweight AI Development Lifecycle for single-project repos: spec-dev (steering -> requirements -> design -> tasks -> code, quick flow), test case generation, code review, and retro.",
+  "author": "TuyenNV",
+  "repository": "https://github.com/bianitech/aidlc-lite-gemini",
+  "suggestedPrompts": [
+    "Create steering for the current project",
+    "Create requirements, design, and tasks for a new feature",
+    "Review recent code changes following the AI-DLC process"
+  ]
+}

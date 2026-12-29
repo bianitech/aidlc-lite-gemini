@@ -1,0 +1,10 @@
+# AIDLC Project Configuration
+# Copy this file to the project root (aidlc.config.yml) and adjust values to match your project structure.
+# Only override the keys you want to change — omitted keys use the defaults below.
+
+specs_dir: docs/specs               # Root containing all specs: {spec}/requirements.md, design.md, tasks.md, testcases/, reviews/
+steering_dir: docs/steering         # Project steering: product.md, tech.md, structure.md, details/
+template_dir: docs/templates        # Project templates: testcase.xlsx (Excel export), testcase.md (test case file structure)
+perspective_dir: docs/perspectives  # Perspective files for each skill: review.md, testcase.md, steering.md, spec/*.md
+retro_dir: docs/retro               # aidlc-lite:retro — retro logs ({date}-{session}.yml) and feedback.md for plugin owner
+review_impact_analysis: false       # aidlc-lite:review — true: analyze impact scope of code changes (adds "Impact scope" table to report)
