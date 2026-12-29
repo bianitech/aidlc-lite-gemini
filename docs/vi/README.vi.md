@@ -1,6 +1,6 @@
 # aidlc-lite — AI Development Lifecycle bản gọn cho Gemini (Antigravity)
 
-[English](README.md) | Tiếng Việt
+[English](../../README.md) | Tiếng Việt
 
 Plugin bản gọn giúp Gemini (Antigravity) làm việc theo quy trình có tài liệu cho **một dự án đơn** (không phải monorepo hay hệ thống nhiều project): steering → requirements → design → tasks → code → test case → review. Mọi tài liệu của một tính năng nằm chung một thư mục phẳng.
 
@@ -12,6 +12,34 @@ Plugin không tạo SRS/BD. Dự án có sẵn SRS, BD hoặc tài liệu khác 
 | `testcase` | Sinh test case từ bất kỳ nguồn requirement nào; xuất Excel |
 | `review` | Review code, sinh report 3 phần (Code Review, Domain Review, Architecture Review) |
 | `retro` | Cập nhật perspective từ retro log; ghi feedback cho plugin owner |
+
+Chi tiết: [Các loại tài liệu](documents.md) và [Hướng dẫn sử dụng skill](usage.md).
+
+### Chọn `aidlc` hay `aidlc-lite`
+
+Quy trình AI-DLC có hai plugin, dùng cho hai cỡ dự án khác nhau. Cả hai đều soạn tài liệu, chờ bạn duyệt, rồi mới code.
+
+- **`aidlc`** là bản đầy đủ, cho hệ thống có nhiều service, nhiều team. Mỗi tính năng đi từ đặc tả cho khách hàng (SRS), thiết kế tổng quan (BD), thiết kế chi tiết từng service, tới code, test case và review. Plugin còn quản lý tài liệu chung của hệ thống như kiến trúc, quy ước code, quyết định kỹ thuật.
+- **`aidlc-lite` (plugin này)** là bản gọn, cho một dự án đơn. Bạn mô tả dự án một lần trong vài file gọi là steering (nghiệp vụ, stack, cấu trúc code). Sau đó mỗi tính năng chỉ cần ba file: `requirements.md` (làm gì), `design.md` (làm thế nào), `tasks.md` (các bước), rồi code, test case và review. Bug hoặc thay đổi nhỏ chỉ cần một file.
+
+So sánh chi tiết:
+
+| | `aidlc` | `aidlc-lite` |
+| --- | --- | --- |
+| Phù hợp với | Hệ thống nhiều service, nhiều team; dự án phải bàn giao tài liệu cho khách hàng | Một dự án đơn, team nhỏ hoặc một người |
+| Tài liệu nền | SRD, SAD; TDD và playbook cho từng service | Steering: `product.md`, `tech.md`, `structure.md` |
+| Tài liệu tính năng | SRS, BD, API contract, DB design, Detail Design theo service | `requirements.md`, `design.md`, `tasks.md` |
+| Đổi yêu cầu, sửa bug | Hồ sơ change riêng; đóng change thì cập nhật lại SRS, API, DB | Một file `cr_*.md` hoặc `fixbug_*.md` trong thư mục tính năng |
+| Kiểm thử | Test case, test suite xuyên tính năng, test plan | Test case |
+| Quyết định kỹ thuật | SDD, RFC, ADR | Không có |
+| Xuất file | Word (SRS, BD), Excel (test case) | Excel (test case) |
+| Số skill | 7 | 4 |
+| Đánh đổi | Nhiều tài liệu và nhiều lần duyệt hơn | Không có SRS / BD, không quản lý tài liệu theo từng service |
+
+- Khách hàng cần SRS / BD, hoặc một tính năng thường chạm từ hai service: chọn `aidlc`.
+- Còn lại, hoặc đang phân vân: bắt đầu với `aidlc-lite`.
+
+Mỗi dự án chỉ bật **một** trong hai plugin: bật cả hai thì hook chạy hai lần và skill trùng chức năng. Hai plugin dùng cấu trúc `docs/` khác nhau và không tự chuyển đổi, nên hãy chọn từ đầu dự án. `aidlc` nằm ở repo riêng: [aidlc-gemini](https://github.com/bianitech/aidlc-gemini).
 
 ---
 
@@ -64,7 +92,7 @@ node --test ~/.gemini/config/plugins/aidlc-lite/hooks/aidlc-hooks.test.js
 
 ## 2. Cấu hình — `aidlc.config.yml`
 
-File tùy chọn ở thư mục gốc dự án. Copy [shared/aidlc.config.yml](shared/aidlc.config.yml) và chỉ giữ các key cần đổi:
+File tùy chọn ở thư mục gốc dự án. Copy [shared/aidlc.config.yml](../../shared/aidlc.config.yml) và chỉ giữ các key cần đổi:
 
 | Key | Mặc định | Ý nghĩa |
 | --- | --- | --- |

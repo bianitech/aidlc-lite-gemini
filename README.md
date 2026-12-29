@@ -1,6 +1,6 @@
 # aidlc-lite — Lightweight AI Development Lifecycle for Gemini (Antigravity)
 
-English | [Tiếng Việt](README.vi.md)
+English | [Tiếng Việt](docs/vi/README.vi.md)
 
 A lightweight plugin that helps Gemini (Antigravity) follow a documented workflow for **a single project** (not a monorepo or multi-project system): steering → requirements → design → tasks → code → test cases → review. All documents for a feature live in one flat directory.
 
@@ -12,6 +12,34 @@ The plugin does not generate SRS/BD documents. Projects that already have SRS, B
 | `testcase` | Generate test cases from any requirement source; export Excel |
 | `review` | Review code, generate a 3-part report (Code Review, Domain Review, Architecture Review) |
 | `retro` | Update perspectives from retro logs; record feedback for the plugin owner |
+
+Details: [Document types](docs/en/documents.md) and the [Skill usage guide](docs/en/usage.md).
+
+### Choosing `aidlc` or `aidlc-lite`
+
+The AI-DLC process comes as two plugins, for two project sizes. Both write documents, wait for your approval, and only then code.
+
+- **`aidlc`** is the full version, for systems with several services and teams. Each feature goes from a customer-facing specification (SRS), to an overall design (BD), a detailed design per service, then code, test cases and review. The plugin also manages system-wide documents such as architecture, coding conventions and technical decisions.
+- **`aidlc-lite` (this plugin)** is the lightweight version, for a single project. You describe the project once in a few files called steering (domain, stack, code structure). After that each feature needs only three files: `requirements.md` (what to do), `design.md` (how to do it), `tasks.md` (the steps), then code, test cases and review. A bug or a small change needs only one file.
+
+Detailed comparison:
+
+| | `aidlc` | `aidlc-lite` |
+| --- | --- | --- |
+| Best for | Systems with several services and teams; projects that must hand over documents to a customer | A single project, a small team or one person |
+| Foundation documents | SRD, SAD; TDD and playbook for each service | Steering: `product.md`, `tech.md`, `structure.md` |
+| Feature documents | SRS, BD, API contract, DB design, Detail Design per service | `requirements.md`, `design.md`, `tasks.md` |
+| Requirement changes, bug fixes | A separate change record; closing the change updates SRS, API, DB | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
+| Testing | Test cases, cross-feature test suites, test plan | Test cases |
+| Technical decisions | SDD, RFC, ADR | None |
+| File export | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
+| Number of skills | 7 | 4 |
+| Trade-off | More documents and more approvals | No SRS / BD, no per-service documentation |
+
+- The customer needs SRS / BD, or a feature often touches two or more services: choose `aidlc`.
+- Otherwise, or if unsure: start with `aidlc-lite`.
+
+Enable only **one** of the two plugins per project: with both enabled, hooks run twice and the skills overlap. The two plugins use different `docs/` structures and do not convert between them, so choose at the start of the project. `aidlc` lives in its own repo: [aidlc-gemini](https://github.com/bianitech/aidlc-gemini).
 
 ---
 
