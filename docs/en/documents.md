@@ -155,7 +155,7 @@ Manual test scenarios for testers.
 
 - **Location:** `docs/specs/{spec}/testcases/{name}.md`; Excel export creates `{name}-{version}.xlsx`.
 - **Input:** any requirement source (`requirements.md`, SRS, tickets, URLs, mockups, or prompt descriptions).
-- **Contents:** requirement summary; Open Questions; test coverage approach; test cases prioritized P0–P3. Cases are grouped into 8 categories: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
+- **Contents:** requirement summary; Open Questions; coverage strategy; test cases prioritized P0–P3. Cases are grouped into 8 categories: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
 - **Does not belong here:** unit or automated tests in code (`spec-dev`).
 - **Note:** unclear points go into Open Questions with no test cases yet. Once answered, ask Gemini to update them.
 
