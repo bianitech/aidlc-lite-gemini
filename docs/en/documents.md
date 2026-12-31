@@ -1,200 +1,202 @@
-# Document types
+# Document Types
 
-[← README](../../README.md) | [Skill usage guide](usage.md)
+[← README](../../README.md) | [Skill Usage Guide](usage.md)
 
-Each section below explains which question a document type answers, where it lives, who writes it, who reads it and what it contains. Paths use the default values of `aidlc.config.yml`; `{spec}` is the directory name of a feature.
+Use this page to see what each `aidlc-lite` document is for, which files are required vs optional, and where to put information so you avoid duplicating it across files. Paths below follow the default `aidlc.config.yml` settings, where `{spec}` is a feature folder name.
 
 ## Table of contents
 
 - [1. Quick reference](#1-quick-reference)
 - [2. Steering](#2-steering): [product.md](#21-productmd), [tech.md](#22-techmd), [structure.md](#23-structuremd), [details/](#24-details)
-- [3. Feature documents](#3-feature-documents): [requirements.md](#31-requirementsmd), [design.md](#32-designmd), [tasks.md](#33-tasksmd)
+- [3. Feature docs](#3-feature-docs): [requirements.md](#31-requirementsmd), [design.md](#32-designmd), [tasks.md](#33-tasksmd)
 - [4. Quick Flow](#4-quick-flow): [plan](#41-plan_planmd), [fixbug](#42-fixbug_bugmd), [cr](#43-cr_crmd)
 - [5. Test cases](#5-test-cases)
 - [6. Review report](#6-review-report)
-- [7. Point of view and readers](#7-point-of-view-and-readers)
+- [7. Perspectives and readers](#7-perspectives-and-readers)
 
 ---
 
 ## 1. Quick reference
 
-| Document | Scope | Question it answers | Skill |
-| --- | --- | --- | --- |
-| `product.md` | Project | What does the project do, which terms are correct, which steering file to read? | `spec-dev` |
-| `tech.md` | Project | Which stack, libraries and coding conventions? | `spec-dev` |
-| `structure.md` | Project | How is the code layered and where do files go? | `spec-dev` |
-| `details/*.md` | Project | Which specific cases must be known when touching them? | `spec-dev` |
-| `requirements.md` | Feature | What must be done, and when is it accepted? | `spec-dev` |
-| `design.md` | Feature | How is it done? | `spec-dev` |
-| `tasks.md` | Feature | In what order? | `spec-dev` |
-| `plan_{plan}.md` | Small feature | What to do and how, in one file | `spec-dev` |
-| `fixbug_{bug}.md` | One bug | Why does it fail and how to fix it? | `spec-dev` |
-| `cr_{cr}.md` | One change | What changes from the original, and what does it affect? | `spec-dev` |
-| Test cases | Feature | Does the feature meet the requirements? | `testcase` |
-| Review report | One review | Can the code be merged? | `review` |
+| Document | Requirement | Scope | Question it answers | Skill |
+| --- | --- | --- | --- | --- |
+| `product.md` | Required | Project | What does the project do, what terms are used, and when to read which steering file? | `spec-dev` |
+| `tech.md` | Required | Project | What tech stack, libraries, and coding conventions are used? | `spec-dev` |
+| `structure.md` | Required | Project | How is code layered and where do files go? | `spec-dev` |
+| `details/*.md` | Optional | Project | What complex areas need extra detail when touched? | `spec-dev` |
+| `requirements.md` | Required (new features) | Feature | What must the feature do and when is it considered done? | `spec-dev` |
+| `design.md` | Required (new features) | Feature | How will it be implemented technically? | `spec-dev` |
+| `tasks.md` | Required (new features) | Feature | In what order should the code be built? | `spec-dev` |
+| `plan_{plan}.md` | Optional (Quick Flow — small features) | Small feature | What to build and how, combined in one file | `spec-dev` |
+| `fixbug_{bug}.md` | Optional (Quick Flow — bug fixes) | One bug | Why did it break and how do we fix it? | `spec-dev` |
+| `cr_{cr}.md` | Optional (Quick Flow — CRs) | One change | What changes from the original spec and what is affected? | `spec-dev` |
+| Test cases | Optional (recommended per feature) | Feature | Does the feature match its requirements? | `testcase` |
+| Review report | Optional (recommended before merge) | One review | Is the code ready to merge? | `review` |
 
-Later documents build on earlier ones and record their source in `based-on`:
+Downstream documents build on upstream ones and record their sources in `based-on`:
 
 ```mermaid
 flowchart LR
   S["Steering"] --> R["requirements.md"]
-  R --> D["design.md"] --> T["tasks.md"] --> C["Code"] --> V["Review report"]
-  R --> TC["Test cases"]
+  R --> D["design.md"] --> T["tasks.md"] --> C["Code"] --> V["Review report (optional)"]
+  R --> TC["Test cases (optional)"]
 ```
+
+*(For small features, bug fixes, or CRs, use Quick Flow — a single `plan_`, `fixbug_`, or `cr_` file replaces the three-file `requirements.md` → `design.md` → `tasks.md` flow.)*
 
 ---
 
 ## 2. Steering
 
-Shared project knowledge, in `docs/steering/`. Gemini reads it before analyzing, designing or editing code, even for small changes. Create it once and update it when the project changes.
+Shared project knowledge stored in `docs/steering/`. Gemini reads these files before analyzing, designing, or editing code — even for small changes. Create them once and update when the project changes.
 
-Steering records **rules**, not a list of what currently exists. The test: after adding a feature that follows steering, steering is still correct without edits.
+Steering records **general rules**, not a file-by-file inventory. Quick test: if you add a new feature following steering and do not need to edit steering, it is at the right level.
 
 ### 2.1. `product.md`
 
-The entry point of steering: the project domain and a table telling when to read which file.
+Overview file for steering, covering project domain knowledge and the index of when to read each steering file.
 
-- **Readers:** devs, QA, AI agents. Gemini always reads this file.
-- **Contents:** Steering Map; product overview; actors; correct terms and forbidden terms; domain scope; shared business rules; Open Questions.
-- **Not in this file:** stack and coding conventions (`tech.md`); requirements of one feature (`requirements.md`).
+- **Readers:** devs, QA, and AI agents. Gemini always reads this file first.
+- **Contents:** steering index; product overview; actors; approved terminology and terms to avoid; business scope; shared business rules; Open Questions.
+- **Does not belong here:** tech stack and coding conventions (`tech.md`); single-feature requirements (`requirements.md`).
 
 ### 2.2. `tech.md`
 
-Stack and coding standards.
+Tech stack and coding standards for the project.
 
-- **Readers:** devs and AI agents, whenever they write or edit code.
-- **Contents:** stack, build tools, commands; approved libraries; conventions for naming, formatting, error handling, logging; forbidden patterns; security standards; Definition of Done; testing standards.
-- **Note:** Gemini runs the lint and test commands recorded here after coding, so they must work.
+- **Readers:** devs and AI agents whenever writing or editing code.
+- **Contents:** technologies, build tools, and everyday commands; approved libraries; naming, formatting, error handling, and logging rules; banned patterns; security standards; Definition of Done; testing standards.
+- **Note:** Gemini runs the lint and test commands listed here after coding, so make sure they actually work.
 
 ### 2.3. `structure.md`
 
-Architecture and code directory structure.
+Architecture and source code directory layout.
 
-- **Readers:** devs and AI agents, whenever they write or edit code.
-- **Contents:** project type; architecture overview; directory structure; responsibilities of each module and layer; import rules; file naming; configuration and environments; logging and monitoring; how to scaffold a new feature.
+- **Readers:** devs and AI agents whenever writing or editing code.
+- **Contents:** project type; high-level architecture; directory tree; module/layer responsibilities; import rules; file naming; config and environment variables; logging and monitoring; how to scaffold a new feature.
 
 ### 2.4. `details/`
 
-Specific but important cases, split out to keep the three files above short. Optional, one topic per file. Gemini reads them only when the current work matches the "When to read" column of the Steering Map.
+**Optional** folder for specific deep-dive topics, keeping the three main steering files concise. Each file covers one topic, and Gemini opens it only when the current task matches its "When to read" entry in the steering index.
 
-| Sample file | Contents |
+| Example file | Contents |
 | --- | --- |
-| `entity-map.md` | Entities and relationships |
-| `core-flows.md` | Core business flows |
-| `code-examples.md` | Sample code for each component type |
-| `deployment.md` | Build and deployment files |
+| `entity-map.md` | Core entities and their relationships |
+| `core-flows.md` | Core business workflows |
+| `code-examples.md` | Reference code patterns per component type |
+| `deployment.md` | Build and deployment setup |
 
 ---
 
-## 3. Feature documents
+## 3. Feature docs
 
-Located in `docs/specs/{spec}/`: one directory and one set of three files per feature. Gemini writes them in order and stops at each file for your approval.
+Stored in `docs/specs/{spec}/`, with one folder and a three-file set per feature. Gemini drafts them one by one, stopping for your approval before moving to the next.
 
 ### 3.1. `requirements.md`
 
-What the system must do, described as observable behavior.
+Describes what the system must do in terms of observable behavior.
 
-- **When to write:** at the start of each feature.
-- **Input:** your description, or existing documents (SRS, BD, BRD, ticket, wireframe). Existing documents are only input: `requirements.md` is still written in full.
-- **Contents:** introduction; feature-specific terms; scope; each requirement with acceptance criteria; non-functional requirements; external integrations; Open Questions.
-- **Not in this file:** API, tables, how to code (`design.md`).
-- **Note:** this is the basis for test cases and acceptance. Read the Open Questions carefully before approving.
+- **When to write:** at the start of each new feature.
+- **Input:** your description in chat, or existing docs (SRS, BD, BRD, tickets, wireframes). Existing docs serve only as input — `requirements.md` should still be complete on its own.
+- **Contents:** introduction; local terms; scope; requirements with acceptance criteria; non-functional requirements; external integrations; Open Questions.
+- **Does not belong here:** API schemas, DB tables, or implementation details (`design.md`).
+- **Note:** this is the baseline for test cases and acceptance. Read Open Questions carefully before approving.
 
 ### 3.2. `design.md`
 
-The technical solution for the approved requirements.
+Technical solution for the approved requirements in `requirements.md`.
 
-- **Readers:** whoever will code; the tech lead approves the technical direction.
-- **Input:** `requirements.md`, steering, current code.
-- **Contents:** overview; data and migrations; API; processing flows; modules and files to create or edit; error handling; security; performance; testing strategy; integration points; Open Questions.
-- **Not in this file:** project-wide conventions (`tech.md`, `structure.md`).
+- **Readers:** the implementer and Tech Lead reviewing the technical direction.
+- **Input:** `requirements.md`, steering, and current codebase.
+- **Contents:** overview; data model and migrations; APIs; processing flows; modules/files to create or modify; error handling; security; performance; test strategy; integration points; Open Questions.
+- **Does not belong here:** project-wide conventions (`tech.md`, `structure.md`).
 
 ### 3.3. `tasks.md`
 
-The ordered list of work to code.
+Ordered list of coding tasks to execute.
 
-- **Readers:** the AI agent or dev doing the work, who was not there when it was written.
+- **Readers:** AI agents or devs implementing the feature (even if they were not present during design).
 - **Input:** approved `requirements.md` and `design.md`.
-- **Contents:** grouped tasks (data, business logic, API, tests...) with checkboxes; final verification checklist; notes on deviations from the plan.
-- **Note:** Gemini ticks `[x]` as each task is done, so a new session can continue the work.
+- **Contents:** grouped tasks (data, business logic, API, tests, etc.) with checkboxes; final verification checklist; notes on any deviations from the plan.
+- **Note:** Gemini checks off `[x]` after each completed task, so a fresh session can pick up seamlessly.
 
 ---
 
 ## 4. Quick Flow
 
-For small work: a single file replaces the set of three in section 3, in the same `docs/specs/{spec}/` directory. Gemini waits for you to approve the file before coding. If the real scope is larger than expected, Gemini suggests switching to the full set.
+For smaller tasks: a **single file** replaces the three-file set in section 3, placed directly in `docs/specs/{spec}/`. Gemini still pauses for your approval before editing code. If analysis reveals the scope is larger than expected, Gemini suggests switching to the full three-file flow.
 
 ### 4.1. `plan_{plan}.md`
 
-A small feature that does not need the full set.
+For small features that do not need three separate files.
 
-- **Contents:** purpose; requirements; design; changed files; steps; verification; Open Questions.
+- **Contents:** purpose; requirements; design; files to change; steps; verification; Open Questions.
 
 ### 4.2. `fixbug_{bug}.md`
 
-One bug, from symptoms to fix.
+Tracks a bug from symptoms to verified fix.
 
-- **Readers:** the tech lead approves the fix; QA learns what to retest.
-- **Contents:** symptoms; root cause; solution; changed files; fix steps; verification after the fix.
-- **Note:** when approving, check that the root cause explains all the symptoms.
+- **Readers:** Tech Lead reviewing the fix; QA checking what needs regression testing.
+- **Contents:** symptoms; root cause; solution; files to change; fix steps; post-fix verification.
+- **Note:** before approving, verify that the root cause explains every reported symptom.
 
 ### 4.3. `cr_{cr}.md`
 
-A change to existing behavior.
+For changing the behavior of an existing feature.
 
-- **Readers:** the CR approver (PM, customer); devs and QA learn what changes.
-- **Contents:** requested change; impact analysis; design; changed files; steps; verification.
+- **Readers:** CR approver (PM, client); devs and QA checking what changes.
+- **Contents:** change request; impact analysis; design; files to change; steps; verification.
 
 ---
 
 ## 5. Test cases
 
-Scenarios for testers to run manually.
+Manual test scenarios for testers.
 
-- **Location:** `docs/specs/{spec}/testcases/{name}.md`, exported to Excel as `{name}-{version}.xlsx`.
-- **Input:** any requirement source: `requirements.md`, SRS, ticket, URL, mockup, description in the prompt.
-- **Contents:** requirement summary; Open Questions; coverage strategy; test cases with priority P0–P3. Test cases are split into 8 groups: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
-- **Not in this document:** automated tests in code (`spec-dev`).
-- **Note:** unclear points stay in Open Questions and have no test cases yet. Once they are answered, ask Gemini to update the file.
+- **Location:** `docs/specs/{spec}/testcases/{name}.md`; Excel export creates `{name}-{version}.xlsx`.
+- **Input:** any requirement source (`requirements.md`, SRS, tickets, URLs, mockups, or prompt descriptions).
+- **Contents:** requirement summary; Open Questions; test coverage approach; test cases prioritized P0–P3. Cases are grouped into 8 categories: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
+- **Does not belong here:** unit or automated tests in code (`spec-dev`).
+- **Note:** unclear points go into Open Questions with no test cases yet. Once answered, ask Gemini to update them.
 
 ---
 
 ## 6. Review report
 
-The result of a code review, in `docs/specs/{spec}/reviews/`.
+Code review results for a feature or change, stored in `docs/specs/{spec}/reviews/`.
 
-| Part | Used by | Contents |
+| Section | Owner | Contents |
 | --- | --- | --- |
-| Code Review | Dev | Issues found by AI |
-| Domain Review | Dev | Checklist the dev verifies personally |
-| Architecture Review | Tech lead, or the dev when no MR is used | Checklist from a system perspective |
+| Code Review | Dev | Issues found by AI in the code |
+| Domain Review | Dev | Domain checklist for the dev to verify |
+| Architecture Review | Tech Lead (or dev when working solo) | System-level risk checklist |
 
-File names follow the review scope:
+Report filenames follow the review scope:
 
-| Scope | File name |
+| Scope | Filename pattern |
 | --- | --- |
-| One function | `{function-name}-YYMMDD-HHmm.md` |
-| The whole spec | `full-...` |
-| By `plan_{plan}.md` | `plan-{plan}-...` |
-| By CR or bug fix | `cr-{cr}-...`, `fixbug-{bug}-...` |
+| Single feature | `{feature-name}-YYMMDD-HHmm.md` |
+| Whole spec | `full-...` |
+| From `plan_{plan}.md` | `plan-{plan}-...` |
+| From CR or bug fix | `cr-{cr}-...`, `fixbug-{bug}-...` |
 
-On a re-review, Gemini updates that same report and keeps the history of each round.
+Re-reviewing after fixes updates the existing report in place and keeps the history of each pass.
 
 ---
 
-## 7. Point of view and readers
+## 7. Perspectives and readers
 
-Each document is written from one point of view, for one group of readers, so they can do a specific job. If your project has different readers, record that in the matching perspective file.
+Gemini drafts each document from a fixed perspective tailored to its intended audience. If your project has different readers, note that in the corresponding perspective file.
 
-| Document | Written from the view of | Main readers | Other readers | Used to | What readers already know |
+| Document | Written from | Primary reader | Secondary reader | Used to | What readers already know |
 | --- | --- | --- | --- | --- | --- |
-| `tech.md`, `structure.md` | Tech lead or architect describing the current state | Devs | AI agents, tech leads of other projects | Code to the project's standards | The stack; not the project's architecture and conventions |
-| `product.md` | BA or PO describing the domain | Devs | AI agents, QA | Understand the domain before reading specs or coding | The stack; not the domain |
-| `requirements.md` | BA; describes observable behavior | Devs, AI implementing it | QA | Know what to do and the acceptance criteria | Has read steering; not the feature's requirements |
-| `design.md` | Senior dev | Devs, AI implementing it | Tech lead | Code to the design; approve the technical direction | Has read steering and `requirements.md`; knows the codebase |
-| `tasks.md` | Tech lead assigning work | AI agents, devs doing it | — | Do each task in order and know when it is done | Only steering, `requirements.md`, `design.md` |
-| `plan_{plan}.md` | Dev proposing an approach | Plan approver | AI implementing it | Approve the approach, then carry it out | The codebase and requirements; not the chosen approach |
-| `fixbug_{bug}.md` | Dev investigating | Tech lead | QA | Approve the fix; know what to retest | The system; not the bug and its cause |
-| `cr_{cr}.md` | BA or dev describing the change | CR approver | Devs, QA | Decide on approval; know what changes | The original spec; not the change |
-| Test cases | QA; acts like an end user | Testers | Devs, customer | Follow each step and compare results | How to use the application; not the code |
-| Review report | Reviewer | Devs, tech lead | — | Fix issues, self-check, decide on merging | The dev knows the code; the reviewer knows the system and may not have read the diff |
+| `tech.md`, `structure.md` | Tech Lead / Architect documenting the codebase | Dev | AI agent, Tech Lead from another project | Write code matching project standards | Know the stack; don't know project architecture or conventions |
+| `product.md` | BA / PO describing the domain | Dev | AI agent, QA | Understand the domain before reading specs or coding | Know the stack; don't know the business domain |
+| `requirements.md` | BA describing observable behavior | Dev, AI implementer | QA | Know what to build and acceptance criteria | Read steering; don't know feature requirements |
+| `design.md` | Senior dev | Dev, AI implementer | Tech Lead | Code to design; approve technical direction | Read steering and `requirements.md`; know the codebase |
+| `tasks.md` | Tech Lead assigning work | AI agent, dev implementer | — | Execute tasks in order and know when done | Only have steering, `requirements.md`, and `design.md` |
+| `plan_{plan}.md` | Dev proposing an approach | Plan approver | AI implementer | Approve the approach then implement | Know codebase and requirements; don't know chosen approach |
+| `fixbug_{bug}.md` | Dev investigating a bug | Tech Lead | QA | Approve the fix; know what to retest | Know the system; don't know bug details or root cause |
+| `cr_{cr}.md` | BA / dev describing a change | CR approver | Dev, QA | Approve the CR; know what changes | Know the original spec; don't know the requested delta |
+| Test cases | QA acting as end user | Tester | Dev, client | Follow steps and compare results | Know how to use the app; don't need to know code |
+| Review report | Reviewer | Dev, Tech Lead | — | Fix bugs, self-check, decide on merge | Dev knows the code; reviewer knows the system but may not have read the diff |
